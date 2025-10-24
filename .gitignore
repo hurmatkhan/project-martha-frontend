@@ -1,0 +1,58 @@
+/node_modules/
+
+# React Router
+/.react-router/
+/build/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json.* # keep the main lockfile; ignore temp variants
+
+# Vite / Build output
+dist/
+.vite/
+*.tsbuildinfo
+
+# Testing / Coverage / Storybook
+coverage/
+.vitest/
+.cypress/
+cypress/videos/
+cypress/screenshots/
+playwright-report/
+test-results/
+storybook-static/
+
+# Env & secrets (commit a .env.example instead)
+.env*
+!.env.example
+
+# Tooling caches
+.eslintcache
+.stylelintcache
+.parcel-cache/
+.turbo/
+
+# OS / Editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json  # keep team-wide settings if you want
+*.swp
+*.swo
+
+# Package managers’ per-user files
+.npmrc
+.yarnrc
+.pnpm-debug.log*
+
+# Framework hosts (add if you use them)
+.netlify/
+.vercel/
+
