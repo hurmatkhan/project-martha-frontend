@@ -1,87 +1,78 @@
-# Welcome to React Router!
+# Amplify Storage Browser React+Vite Starter Template
 
-A modern, production-ready template for building full-stack React applications using React Router.
+This repository provides a starter template for creating applications with Storage Browser for S3 using React+Vite and AWS Amplify, emphasizing easy setup for authentication and S3 capabilities.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Overview
+
+This template equips you with a foundational React application integrated with AWS Amplify Auth and Storage Browser, streamlined for scalability and performance. It is ideal for developers looking to jumpstart their Storage Browser project with pre-configured AWS services like Cognito and S3.
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- **Authentication**: Setup with Amazon Cognito for secure user authentication with email login.   
+   - More info on how to setup and configuration option: https://docs.amplify.aws/react/build-a-backend/auth/set-up-auth/
+- **Storage**: Configured with multiple S3 buckets and granular access controls. The sample is configured with
+  - Default storage bucket with public, admin, and private access paths
+  - Secondary storage bucket with separate backup paths.
+  - More info on how to setup : https://docs.amplify.aws/react/build-a-backend/storage/set-up-storage/#building-your-storage-backend
+- **UI Components**: Pre-integrated Amplify UI React components including:
+  - Authenticator for sign-in/sign-up flows
+      - More info : https://ui.docs.amplify.aws/react/connected-components/authenticator
+  - Storage Browser for S3 file management.
+      - More info : https://ui.docs.amplify.aws/react/connected-components/storage/storage-browser
+
+## Project Structure
+
+```
+├── amplify/                  # Amplify Gen 2 backend configuration
+│   ├── auth/                 # Authentication configuration
+│   ├── storage/              # S3 storage configuration
+│   └── backend.ts            # Main backend definition
+├── src/
+│   ├── App.tsx               # Main application component
+│   └── main.tsx              # Application entry point
+└── package.json              # Project dependencies
+```
 
 ## Getting Started
 
 ### Installation
 
-Install the dependencies:
+1. Clone this repository
+   ```bash
+   git clone <repository-url>
+   cd sample-amplify-storage-browser
+   ```
 
-```bash
-npm install
-```
+2. Install dependencies
+   ```bash
+   npm install
+   ```
 
-### Development
+3. Initialize and deploy the Amplify backend
+   ```bash
+   npx ampx sandbox
+   ```
 
-Start the development server with HMR:
+4. Start the development server
+   ```bash
+   npm run dev
+   ```
 
-```bash
-npm run dev
-```
+## Deploying to AWS
 
-Your application will be available at `http://localhost:5173`.
+For detailed instructions on deploying your application, refer to the [deployment section](https://docs.amplify.aws/react/start/quickstart/#deploy-a-fullstack-app-to-aws) of our documentation.
 
-## Building for Production
+## Contributing
 
-Create a production build:
+See [CONTRIBUTING](CONTRIBUTING.md) for more information.
 
-```bash
-npm run build
-```
+## Security
 
-## Deployment
+See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
 
-### Docker Deployment
+## License
 
-To build and run using Docker:
+This library is licensed under the MIT-0 License. See the LICENSE file.
 
-```bash
-docker build -t my-app .
 
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+_These sample applications are provided as a reference to help get started easily and are not supported by AWS Support._
