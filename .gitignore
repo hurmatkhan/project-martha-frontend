@@ -1,58 +1,73 @@
-/node_modules/
-
-# React Router
-/.react-router/
-/build/
-
-# Node
+# Dependencies
 node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build outputs
+dist/
+build/
+out/
+*.js
+*.js.map
+*.d.ts
+!amplify/**/*.ts
+
+# TypeScript cache
+*.tsbuildinfo
+
+# AWS Amplify Gen 2
+.amplify/
+amplify_outputs.json
+amplify/.amplify/
+node_modules/
+
+# AWS Amplify Gen 1 (legacy)
+amplify/backend/amplify-meta.json
+amplify/backend/awscloudformation
+amplify/#current-cloud-backend
+amplify/.config/local-*
+amplify/mock-data
+amplify/mock-api-resources
+.amplify-hosting/
+amplify-build-config.json
+amplify-gradle-config.json
+awsconfiguration.json
+amplifyconfiguration.json
+amplifyconfiguration.dart
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Logs
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
-package-lock.json.* # keep the main lockfile; ignore temp variants
 
-# Vite / Build output
-dist/
-.vite/
-*.tsbuildinfo
-
-# Testing / Coverage / Storybook
+# Testing
 coverage/
-.vitest/
-.cypress/
-cypress/videos/
-cypress/screenshots/
-playwright-report/
-test-results/
-storybook-static/
+.nyc_output/
 
-# Env & secrets (commit a .env.example instead)
-.env*
-!.env.example
-
-# Tooling caches
-.eslintcache
-.stylelintcache
-.parcel-cache/
-.turbo/
-
-# OS / Editor cruft
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json  # keep team-wide settings if you want
-*.swp
-*.swo
-
-# Package managers’ per-user files
-.npmrc
-.yarnrc
-.pnpm-debug.log*
-
-# Framework hosts (add if you use them)
-.netlify/
-.vercel/
-
+# Misc
+.cache/
+.temp/
+tmp/
