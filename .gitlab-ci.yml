@@ -21,27 +21,35 @@ install_dependencies:
   stage: install
   script:
     - npm ci --prefer-offline
-  artifacts:
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
     paths:
       - node_modules/
-    expire_in: 1 hour
+      - .npm/
+    policy: pull-push
 
 # Lint code
 lint:
   stage: lint
-  dependencies:
-    - install_dependencies
   script:
     - npm run lint
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+    policy: pull
   allow_failure: false
 
 # Build application
 build:
   stage: build
-  dependencies:
-    - install_dependencies
   script:
     - npm run build
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+    policy: pull
   artifacts:
     paths:
       - dist/
