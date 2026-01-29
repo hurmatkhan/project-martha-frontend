@@ -12,6 +12,7 @@ out/
 *.js.map
 *.d.ts
 !amplify/**/*.ts
+!eslint.config.js
 
 # TypeScript cache
 *.tsbuildinfo
