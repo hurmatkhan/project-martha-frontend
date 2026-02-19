@@ -10,6 +10,7 @@
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,  // Allow JSON imports, needed for amplify (build errors without this)
     "isolatedModules": true,
     "moduleDetection": "force",
     "noEmit": true,

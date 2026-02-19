@@ -53,6 +53,9 @@ amplifyconfiguration.dart
 *~
 .DS_Store
 
+# Vite env
+!src/vite-env.d.ts
+
 # OS
 Thumbs.db
 Desktop.ini
