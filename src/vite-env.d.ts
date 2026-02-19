@@ -6,7 +6,8 @@ declare module '*.css' {
   export default content;
 }
 
+
 declare module '*.json' {
-  const value: any;
+  const value: unknown; // unknown instead of any for better safety, eslint does not allow any
   export default value;
 }
