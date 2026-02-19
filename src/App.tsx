@@ -14,27 +14,7 @@ import { useState, useEffect } from 'react';
 Amplify.configure(config);
 
 const { StorageBrowser } = createStorageBrowser({
-  config: createAmplifyAuthAdapter({
-    displayName: {
-      storageListObjects: ({ bucket }) => {
-        // Map bucket names to friendly display names
-        if (bucket.includes('hoodo-docs')) {
-          return 'My Drive';
-        }
-        return bucket;
-      },
-      storageListLocations: ({ locationPath }) => {
-        // Map folder paths to friendly names
-        if (locationPath.startsWith('Shared/')) {
-          return 'Shared Files';
-        }
-        if (locationPath.startsWith('My Files/')) {
-          return 'My Files';
-        }
-        return locationPath;
-      },
-    },
-  }),
+  config: createAmplifyAuthAdapter(),
 });
 
 function App() {
