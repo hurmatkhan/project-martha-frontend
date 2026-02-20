@@ -47,37 +47,44 @@ function AuthenticatedContent() {
         console.error('Error fetching auth session:', error);
       });
     }
-  }, [user]);
+  }, [user?.username]);
 
   return (
-    <>
-      <div className="header">
-        <h1>{`Hello ${displayName || user?.username || 'User'}`}</h1>
-        <div className="header-actions">
-          <nav className="tabs">
-            <button 
-              className={`tab ${activeTab === 'storage' ? 'active' : ''}`}
-              onClick={() => setActiveTab('storage')}
+    <div className="app-container">
+      <aside className="sidebar">
+        <div className="sidebar-header">
+          <h2>Martha Drive</h2>
+        </div>
+        <nav className="sidebar-nav">
+          <button
+            className={`menu-item ${activeTab === 'storage' ? 'active' : ''}`}
+            onClick={() => setActiveTab('storage')}
+          >
+            <span className="menu-icon">📁</span>
+            <span className="menu-label">Storage</span>
+          </button>
+          {isAdmin && (
+            <button
+              className={`menu-item ${activeTab === 'admin' ? 'active' : ''}`}
+              onClick={() => setActiveTab('admin')}
             >
-              Storage
+              <span className="menu-icon">⚙️</span>
+              <span className="menu-label">Admin</span>
             </button>
-            {isAdmin && (
-              <button 
-                className={`tab ${activeTab === 'admin' ? 'active' : ''}`}
-                onClick={() => setActiveTab('admin')}
-              >
-                Admin
-              </button>
-            )}
-          </nav>
+          )}
+        </nav>
+      </aside>
+      <main className="main-content">
+        <div className="header">
+          <h1>{`Hello ${displayName || user?.username || 'User'}`}</h1>
           <Button onClick={signOut}>Sign out</Button>
         </div>
-      </div>
-      <div className="content">
-        {activeTab === 'storage' && <StorageBrowser />}
-        {activeTab === 'admin' && isAdmin && <AdminPanel />}
-      </div>
-    </>
+        <div className="content-area">
+          {activeTab === 'storage' && <StorageBrowser />}
+          {activeTab === 'admin' && isAdmin && <AdminPanel />}
+        </div>
+      </main>
+    </div>
   );
 }
 

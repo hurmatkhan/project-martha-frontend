@@ -47,6 +47,13 @@ const route = new apigatewayv2.CfnRoute(apiStack, "HelloRoute", {
   target: `integrations/${integration.ref}`,
 });
 
+// Create route: GET /users for admin panel
+const usersRoute = new apigatewayv2.CfnRoute(apiStack, "UsersRoute", {
+  apiId: httpApi.ref,
+  routeKey: "GET /users",
+  target: `integrations/${integration.ref}`,
+});
+
 // Create default stage
 const stage = new apigatewayv2.CfnStage(apiStack, "DefaultStage", {
   apiId: httpApi.ref,
@@ -63,6 +70,22 @@ backend.myApiFunction.resources.lambda.addPermission("ApiGatewayInvoke", {
 // Grant Lambda permission to access the S3 bucket
 const storageBucket = backend.storage.resources.bucket;
 storageBucket.grantReadWrite(backend.myApiFunction.resources.lambda);
+
+// Grant Lambda permission to list users in Cognito User Pool
+backend.myApiFunction.resources.lambda.addToRolePolicy(
+  new iam.PolicyStatement({
+    effect: iam.Effect.ALLOW,
+    actions: [
+      'cognito-idp:ListUsers',
+      'cognito-idp:AdminListGroupsForUser',
+      'cognito-idp:AdminGetUser',
+    ],
+    resources: [backend.auth.resources.userPool.userPoolArn],
+  })
+);
+
+// Add environment variable for User Pool ID
+backend.myApiFunction.addEnvironment('AMPLIFY_AUTH_USERPOOL_ID', backend.auth.resources.userPool.userPoolId);
 
 // Output the API endpoint
 new CfnOutput(apiStack, "HttpApiUrl", {

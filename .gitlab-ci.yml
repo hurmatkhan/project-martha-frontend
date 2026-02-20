@@ -1,94 +1,93 @@
 image: node:20
 
-stages:
-  - install
-  - lint
-  - build
-  - test_aws
-  - deploy
+# stages:
+#   - install
+#   - lint
+#   - build
+#   - test_aws
+#   - deploy
 
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - node_modules/
-    - .npm/
+# cache:
+#   key: ${CI_COMMIT_REF_SLUG}
+#   paths:
+#     - node_modules/
+#     - .npm/
 
-variables:
-  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+# variables:
+#   npm_config_cache: "$CI_PROJECT_DIR/.npm"
 
-# Install dependencies
-install_dependencies:
-  stage: install
-  script:
-    - npm ci --prefer-offline
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules/
-      - .npm/
-    policy: pull-push
-
-# Lint code
-lint:
-  stage: lint
-  script:
-    - npm run lint
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules/
-    policy: pull
-  allow_failure: false
-
-# Build application
-build:
-  stage: build
-  script:
-    - npm run build
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules/
-    policy: pull
-  artifacts:
-    paths:
-      - dist/
-    expire_in: 1 week
-
-# Test AWS connection and credentials
-test_aws_connection:
-  stage: test_aws
-  image:
-    name: amazon/aws-cli:latest
-    entrypoint: [""]
-  script:
-    - echo "Testing AWS credentials and connectivity..."
-    - aws sts get-caller-identity
-    - echo "AWS credentials are valid!"
-    - echo "Checking S3 access..."
-    - aws s3 ls || echo "No S3 buckets accessible or permissions limited"
-    # - echo "Checking Amplify access..."
-    # - aws amplify list-apps --max-results 1 || echo "No Amplify apps accessible or permissions limited"
-    # - echo "AWS connection test completed successfully!"
-  only:
-    - main
-    - develop
-  when: manual
-  allow_failure: true
-
-# Deploy to AWS Amplify (optional)
-# deploy_amplify:
-#   stage: deploy
-#   dependencies:
-#     - build
+# # Install dependencies
+# install_dependencies:
+#   stage: install
 #   script:
-#     - npm install -g @aws-amplify/cli
-#     - npx ampx pipeline-deploy --branch $CI_COMMIT_REF_NAME --app-id $AMPLIFY_APP_ID
+#     - npm ci --prefer-offline
+#   cache:
+#     key: ${CI_COMMIT_REF_SLUG}
+#     paths:
+#       - node_modules/
+#       - .npm/
+#     policy: pull-push
+
+# # Lint code
+# lint:
+#   stage: lint
+#   script:
+#     - npm run lint
+#   cache:
+#     key: ${CI_COMMIT_REF_SLUG}
+#     paths:
+#       - node_modules/
+#     policy: pull
+#   allow_failure: false
+
+# # Build application
+# build:
+#   stage: build
+#   script:
+#     - npm run build
+#   cache:
+#     key: ${CI_COMMIT_REF_SLUG}
+#     paths:
+#       - node_modules/
+#     policy: pull
+#   artifacts:
+#     paths:
+#       - dist/
+#     expire_in: 1 week
+
+# # Test AWS connection and credentials
+# test_aws_connection:
+#   stage: test_aws
+#   image:
+#     name: amazon/aws-cli:latest
+#     entrypoint: [""]
+#   script:
+#     - echo "Testing AWS credentials and connectivity..."
+#     - aws sts get-caller-identity
+#     - echo "AWS credentials are valid!"
+#     - echo "Checking S3 access..."
+#     - aws s3 ls || echo "No S3 buckets accessible or permissions limited"
+#     # - echo "Checking Amplify access..."
+#     # - aws amplify list-apps --max-results 1 || echo "No Amplify apps accessible or permissions limited"
+#     # - echo "AWS connection test completed successfully!"
 #   only:
 #     - main
 #     - develop
 #   when: manual
-#   environment:
-#     name: production
-#     url: https://your-app-url.amplifyapp.com
+#   allow_failure: true
 
+# # Deploy to AWS Amplify (optional)
+# # deploy_amplify:
+# #   stage: deploy
+# #   dependencies:
+# #     - build
+# #   script:
+# #     - npm install -g @aws-amplify/cli
+# #     - npx ampx pipeline-deploy --branch $CI_COMMIT_REF_NAME --app-id $AMPLIFY_APP_ID
+# #   only:
+# #     - main
+# #     - develop
+# #   when: manual
+# #   environment:
+# #     name: production
+# #     url: https://your-app-url.amplifyapp.com

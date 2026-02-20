@@ -6,10 +6,12 @@ export const storage = defineStorage({
   isDefault: true,
    access: (allow) => ({
     'Shared/*': [
-        allow.authenticated.to(['read', 'write', 'delete']),
+        allow.authenticated.to(['get', 'write', 'delete', 'list']),
+        allow.groups(['admin']).to(['get', 'write', 'delete', 'list'])
     ],
     'My Files/{entity_id}/*': [
-        allow.entity('identity').to(['read', 'write', 'delete'])
+        allow.entity('identity').to(['get', 'write', 'delete', 'list']),
+        allow.groups(['admin']).to(['get', 'write', 'delete', 'list'])
     ]
    })
 });

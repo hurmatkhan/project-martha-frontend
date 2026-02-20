@@ -1,0 +1,19 @@
+/* Hide bucket column in Storage Browser locations view */
+[data-amplify-storage-browser] [data-amplify-table] thead th:has([data-amplify-table-column-header="Bucket"]),
+[data-amplify-storage-browser] [data-amplify-table] tbody td:nth-child(2) {
+  display: none !important;
+}
+
+/* Alternative selectors if above doesn't work */
+.amplify-storage-browser table th:nth-child(2),
+.amplify-storage-browser table td:nth-child(2) {
+  display: none !important;
+}
+
+/* Try targeting by text content */
+th:has-text("Bucket"),
+th[data-testid*="bucket"],
+th[aria-label*="Bucket"] {
+  display: none !important;
+}
+
