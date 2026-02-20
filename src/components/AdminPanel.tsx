@@ -49,9 +49,9 @@ export default function AdminPanel() {
       if (data.users) {
         setUsers(data.users);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching users:', err);
-      setError(err.message || 'Failed to fetch users');
+      setError(err instanceof Error ? err.message : 'Failed to fetch users');
     } finally {
       setLoading(false);
     }
