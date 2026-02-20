@@ -1,59 +1,59 @@
 image: node:20
 
-# stages:
-#   - install
-#   - lint
-#   - build
-#   - test_aws
-#   - deploy
+stages:
+  - install
+  - lint
+  - build
+  - test_aws
+  - deploy
 
-# cache:
-#   key: ${CI_COMMIT_REF_SLUG}
-#   paths:
-#     - node_modules/
-#     - .npm/
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+    - .npm/
 
-# variables:
-#   npm_config_cache: "$CI_PROJECT_DIR/.npm"
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
 
-# # Install dependencies
-# install_dependencies:
-#   stage: install
-#   script:
-#     - npm ci --prefer-offline
-#   cache:
-#     key: ${CI_COMMIT_REF_SLUG}
-#     paths:
-#       - node_modules/
-#       - .npm/
-#     policy: pull-push
+# Install dependencies
+install_dependencies:
+  stage: install
+  script:
+    - npm ci --prefer-offline
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+      - .npm/
+    policy: pull-push
 
-# # Lint code
-# lint:
-#   stage: lint
-#   script:
-#     - npm run lint
-#   cache:
-#     key: ${CI_COMMIT_REF_SLUG}
-#     paths:
-#       - node_modules/
-#     policy: pull
-#   allow_failure: false
+# Lint code
+lint:
+  stage: lint
+  script:
+    - npm run lint
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+    policy: pull
+  allow_failure: false
 
-# # Build application
-# build:
-#   stage: build
-#   script:
-#     - npm run build
-#   cache:
-#     key: ${CI_COMMIT_REF_SLUG}
-#     paths:
-#       - node_modules/
-#     policy: pull
-#   artifacts:
-#     paths:
-#       - dist/
-#     expire_in: 1 week
+# Build application
+build:
+  stage: build
+  script:
+    - npm run build
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+    policy: pull
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
 
 # # Test AWS connection and credentials
 # test_aws_connection:

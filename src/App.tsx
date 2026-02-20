@@ -47,7 +47,7 @@ function AuthenticatedContent() {
         console.error('Error fetching auth session:', error);
       });
     }
-  }, [user?.username]);
+  }, [user]);
 
   return (
     <div className="app-container">
