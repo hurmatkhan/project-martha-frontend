@@ -8,6 +8,6 @@ declare module '*.css' {
 
 
 declare module '*.json' {
-  const value: unknown; // unknown instead of any for better safety, eslint does not allow any
+  const value: Record<string, unknown>; // ES lint doesn't allow 'any', but 'unknown' was too strict for our use case. 
   export default value;
 }
