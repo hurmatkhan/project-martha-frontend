@@ -10,7 +10,6 @@ build/
 out/
 *.js
 *.js.map
-*.d.ts
 !amplify/**/*.ts
 !eslint.config.js
 
