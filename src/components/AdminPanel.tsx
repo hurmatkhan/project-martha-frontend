@@ -10,7 +10,7 @@ interface User {
   createdAt: string;
 }
 
-// The API URL from CloudFormation output
+// The API URL from CloudFormation
 const API_URL = 'https://zys36vtcb3.execute-api.ca-west-1.amazonaws.com';
 
 export default function AdminPanel() {

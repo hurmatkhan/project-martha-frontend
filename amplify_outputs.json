@@ -1,9 +1,9 @@
 {
   "auth": {
-    "user_pool_id": "ca-west-1_NdNueeKxo",
-    "aws_region": "ca-west-1",
-    "user_pool_client_id": "7udk37jl16p337cf03o8fnjfmf",
-    "identity_pool_id": "ca-west-1:c0b2e500-75d7-4887-9a69-4b5aa7eaf4da",
+    "user_pool_id": "ca-central-1_yMLeqKFzI",
+    "aws_region": "ca-central-1",
+    "user_pool_client_id": "6j7alm7m5efjclln4pjcb2o0b0",
+    "identity_pool_id": "ca-central-1:51f3e4fc-e81f-4859-954b-0c5cae1962e6",
     "mfa_methods": [],
     "standard_required_attributes": [
       "email"
@@ -31,48 +31,9 @@
     },
     "unauthenticated_identities_enabled": true
   },
+  "version": "1.4",
   "storage": {
-    "aws_region": "ca-west-1",
-    "bucket_name": "amplify-sampleamplifystora-hoododocsbucketd84cad59-zqgcpg8pjk5r",
-    "buckets": [
-      {
-        "name": "hoodo-docs",
-        "bucket_name": "amplify-sampleamplifystora-hoododocsbucketd84cad59-zqgcpg8pjk5r",
-        "aws_region": "ca-west-1",
-        "paths": {
-          "Shared/*": {
-            "authenticated": [
-              "get",
-              "write",
-              "delete",
-              "list"
-            ],
-            "groupsadmin": [
-              "get",
-              "write",
-              "delete",
-              "list"
-            ]
-          },
-          "My Files/${cognito-identity.amazonaws.com:sub}/*": {
-            "entityidentity": [
-              "get",
-              "write",
-              "delete",
-              "list"
-            ]
-          },
-          "My Files/*": {
-            "groupsadmin": [
-              "get",
-              "write",
-              "delete",
-              "list"
-            ]
-          }
-        }
-      }
-    ]
-  },
-  "version": "1.4"
+    "aws_region": "ca-central-1",
+    "bucket_name": "hoodo-documents"
+  }
 }
