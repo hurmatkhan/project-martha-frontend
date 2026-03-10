@@ -13,6 +13,7 @@ import { fetchAuthSession } from 'aws-amplify/auth';
 import { list, getUrl, remove, uploadData } from 'aws-amplify/storage';
 import { useState, useEffect, useRef } from 'react';
 import AdminPanel from './components/AdminPanel';
+import logo from './assets/hoodo_operations_thumbnail.jfif';
 
 Amplify.configure(config);
 
@@ -169,7 +170,7 @@ const { StorageBrowser } = createStorageBrowser({
 
 console.log('✅ StorageBrowser created');
 
-type Tab = 'storage' | 'admin';
+type Tab = 'storage' | 'admin' | 'emailAgent';
 
 function AuthenticatedContent() {
   const { user, signOut } = useAuthenticator();
@@ -183,6 +184,8 @@ function AuthenticatedContent() {
   const [privateFiles, setPrivateFiles] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentPrivatePath, setCurrentPrivatePath] = useState<string>('');
+  const [agentLogs, setAgentLogs] = useState<any[]>([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
 
   // Monitor folder navigation changes
   
@@ -726,7 +729,8 @@ useEffect(() => {
     <div className="app-container">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <h2>Martha Drive</h2>
+          <img src={logo} alt="Company Logo" className="logo" />
+          <h2>Hoodo Drive</h2>
         </div>
         <nav className="sidebar-nav">
           <button
@@ -735,6 +739,13 @@ useEffect(() => {
           >
             <span className="menu-icon">📁</span>
             <span className="menu-label">Storage</span>
+          </button>
+          <button
+            className={`menu-item ${activeTab === 'emailAgent' ? 'active' : ''}`}
+            onClick={() => setActiveTab('emailAgent')}
+          >
+            <span className="menu-icon">📧</span>
+            <span className="menu-label">Email Agent Log (beta)</span>
           </button>
           {isAdmin && (
             <button
@@ -757,15 +768,17 @@ useEffect(() => {
             <div ref={storageBrowserRef} style={{ height: '100%' }}>
               {showMyFiles && (
                 <div style={{ marginBottom: '16px' }}>
-                  <Button 
-                    size="small" 
-                    onClick={() => {
-                      setCurrentPrivatePath('');
-                    }}
-                    style={{ marginBottom: '8px' }}
-                  >
-                    ← Back to Home
-                  </Button>
+                  {currentPrivatePath && (
+                    <Button 
+                      size="small" 
+                      onClick={() => {
+                        setCurrentPrivatePath('');
+                      }}
+                      style={{ marginBottom: '8px' }}
+                    >
+                      ← Back to Home
+                    </Button>
+                  )}
                   <div style={{ 
                     padding: '12px', 
                     background: '#f5f5f5', 
@@ -907,6 +920,71 @@ useEffect(() => {
             </div>
           )}
           {activeTab === 'admin' && isAdmin && <AdminPanel />}
+          {activeTab === 'emailAgent' && (
+            <div style={{ padding: '20px' }}>
+              <h2>Email Agent Log (beta)</h2>
+              <p style={{ color: '#666', marginBottom: '20px' }}>View logs from the LLM agent running on AWS Bedrock</p>
+              <Button 
+                onClick={async () => {
+                  setLoadingLogs(true);
+                  try {
+                    // TODO: Replace with actual Bedrock API call
+                    // For now, using mock data
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    const mockLogs = [
+                      { timestamp: new Date().toISOString(), level: 'INFO', message: 'Agent initialized', agentId: 'agent-001' },
+                      { timestamp: new Date().toISOString(), level: 'INFO', message: 'Processing summary request', agentId: 'agent-001' },
+                      { timestamp: new Date().toISOString(), level: 'SUCCESS', message: 'Email sent successfully', agentId: 'agent-001' },
+                    ];
+                    setAgentLogs(mockLogs);
+                  } catch (error) {
+                    console.error('Error fetching logs:', error);
+                  } finally {
+                    setLoadingLogs(false);
+                  }
+                }}
+                disabled={loadingLogs}
+              >
+                {loadingLogs ? 'Loading...' : 'Fetch Logs'}
+              </Button>
+              <div style={{ marginTop: '20px' }}>
+                {agentLogs.length > 0 ? (
+                  <div style={{ 
+                    background: '#1e1e1e', 
+                    color: '#d4d4d4', 
+                    padding: '15px', 
+                    borderRadius: '8px',
+                    fontFamily: 'monospace',
+                    fontSize: '13px',
+                    maxHeight: '500px',
+                    overflowY: 'auto'
+                  }}>
+                    {agentLogs.map((log, index) => (
+                      <div key={index} style={{ marginBottom: '10px', borderBottom: '1px solid #333', paddingBottom: '10px' }}>
+                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                          <span style={{ color: '#569cd6' }}>[{new Date(log.timestamp).toLocaleTimeString()}]</span>
+                          <span style={{ 
+                            color: log.level === 'ERROR' ? '#f48771' : log.level === 'SUCCESS' ? '#4ec9b0' : '#dcdcaa',
+                            fontWeight: 'bold'
+                          }}>
+                            {log.level}
+                          </span>
+                          <span style={{ color: '#9cdcfe' }}>Agent: {log.agentId}</span>
+                        </div>
+                        <div style={{ marginTop: '5px', paddingLeft: '10px' }}>
+                          {log.message}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ color: '#666', fontStyle: 'italic' }}>
+                    No logs available. Click "Fetch Logs" to retrieve agent logs.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </div>
