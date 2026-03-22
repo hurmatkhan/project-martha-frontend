@@ -10,10 +10,24 @@ import config from '../amplify_outputs.json';
 import { Amplify } from 'aws-amplify';
 import { Authenticator, Button, useAuthenticator } from '@aws-amplify/ui-react';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { list, getUrl, remove, uploadData } from 'aws-amplify/storage';
+import { list, getUrl } from 'aws-amplify/storage';
 import { useState, useEffect, useRef } from 'react';
 import AdminPanel from './components/AdminPanel';
 import logo from './assets/hoodo_operations_thumbnail.jfif';
+
+// Type definitions
+interface StorageManager {
+  currentPrefix?: string;
+  currentPath?: string;
+  location?: string;
+}
+
+interface WindowWithStorage extends Window {
+  amplifyStorageManager?: StorageManager;
+  fetchCallCount?: number;
+  s3Calls?: Array<{type: string; prefix?: string; delimiter?: string; timestamp: number; url: string}>;
+  inspectStorageConfig?: () => void;
+}
 
 Amplify.configure(config);
 
@@ -28,12 +42,12 @@ console.log('==============================');
 console.log('🔧 Installing fetch interceptor for S3 API logging...');
 const originalFetch = window.fetch;
 let fetchCallCount = 0;
-(window as any).fetchCallCount = 0; // Make it globally accessible
-(window as any).s3Calls = []; // Store S3 call details
+(window as unknown as Record<string, unknown>).fetchCallCount = 0; // Make it globally accessible
+(window as unknown as Record<string, unknown>).s3Calls = []; // Store S3 call details
 
-window.fetch = async (...args) => {
+window.fetch = async (...args: Parameters<typeof window.fetch>) => {
   fetchCallCount++;
-  (window as any).fetchCallCount = fetchCallCount;
+  (window as unknown as Record<string, unknown>).fetchCallCount = fetchCallCount;
   const [url, options] = args;
   const urlString = typeof url === 'string' ? url : url.toString();
   
@@ -69,7 +83,7 @@ window.fetch = async (...args) => {
       console.log('  Delimiter:', delimiter || '(none)');
       
       // Store for later analysis
-      (window as any).s3Calls.push({
+      ((window as unknown as Record<string, unknown>).s3Calls as unknown[]).push({
         type: 'ListObjectsV2',
         prefix: prefix,
         delimiter: delimiter,
@@ -96,7 +110,7 @@ window.fetch = async (...args) => {
       try {
         const errorText = await clonedResponse.text();
         console.error('Error body:', errorText);
-      } catch (e) {
+      } catch {
         console.error('Could not read error body');
       }
     } else {
@@ -129,17 +143,17 @@ const originalXHROpen = XMLHttpRequest.prototype.open;
 const originalXHRSend = XMLHttpRequest.prototype.send;
 
 XMLHttpRequest.prototype.open = function(method: string, url: string | URL, async: boolean = true, username?: string | null, password?: string | null) {
-  (this as any)._url = url;
-  (this as any)._method = method;
+  (this as unknown as Record<string, unknown>)._url = url;
+  (this as unknown as Record<string, unknown>)._method = method;
   console.log(`📡 XHR open: ${method} ${url}`);
   return originalXHROpen.call(this, method, url, async, username, password);
 };
 
 XMLHttpRequest.prototype.send = function(body?: Document | XMLHttpRequestBodyInit | null) {
-  const url = (this as any)._url || '';
+  const url = String((this as unknown as Record<string, unknown>)._url || '');
   if (url.includes('.s3.') || url.includes('s3.amazonaws.com')) {
     console.log('🌐 === S3 XHR REQUEST ===');
-    console.log('Method:', (this as any)._method);
+    console.log('Method:', (this as unknown as Record<string, unknown>)._method);
     console.log('URL:', url);
     console.log('==========================');
   }
@@ -149,7 +163,7 @@ XMLHttpRequest.prototype.send = function(body?: Document | XMLHttpRequestBodyIni
 console.log('✅ XHR interceptor installed!');
 
 // Helper to inspect storage configuration
-(window as any).inspectStorageConfig = () => {
+(window as unknown as Record<string, unknown>).inspectStorageConfig = () => {
   console.log('=== STORAGE BROWSER CONFIGURATION ===');
   console.log('Storage config from amplify_outputs:', config.storage);
   console.log('Bucket regions:', config.storage?.bucket_name);
@@ -181,10 +195,10 @@ function AuthenticatedContent() {
   const storageBrowserRef = useRef<HTMLDivElement>(null);
   const [identityId, setIdentityId] = useState<string>('');
   const [showMyFiles, setShowMyFiles] = useState(true); // Start in user's folder by default
-  const [privateFiles, setPrivateFiles] = useState<any[]>([]);
+  const [privateFiles, setPrivateFiles] = useState<Array<{path: string; isFolder?: boolean; size?: number | null; lastModified?: number | null; eTag?: string}>>([]);
   const [loading, setLoading] = useState(false);
   const [currentPrivatePath, setCurrentPrivatePath] = useState<string>('');
-  const [agentLogs, setAgentLogs] = useState<any[]>([]);
+  const [agentLogs, setAgentLogs] = useState<Array<{timestamp: string; level: string; message: string; agentId: string}>>([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
 
   // Monitor folder navigation changes
@@ -242,7 +256,7 @@ useEffect(() => {
     }
     
     // Try to get the prefix from the storage manager
-    const storageManager = (window as any).amplifyStorageManager;
+    const storageManager = (window as WindowWithStorage).amplifyStorageManager;
     if (storageManager) {
       console.log("Storage Manager state:", {
         currentPrefix: storageManager.currentPrefix,
@@ -282,7 +296,7 @@ useEffect(() => {
   }
 
   // Add click listeners to detect folder clicks
-  const clickHandler = (e: Event) => {
+  const clickHandler = (e: Event): void => {
     const target = e.target as HTMLElement;
     
     // Check if it's a folder link button (with trailing slash)
@@ -320,7 +334,7 @@ useEffect(() => {
         // Wait and then check what actually happened
         setTimeout(() => {
           console.log("--- 500ms AFTER 'MY FILES' CLICK ---");
-          console.log("📡 Total fetch calls so far:", (window as any).fetchCallCount);
+          console.log("📡 Total fetch calls so far:", (window as unknown as Record<string, unknown>).fetchCallCount);
           
           const allButtons2 = Array.from(document.querySelectorAll('button'));
           const myFilesBtn = allButtons2.find(btn => btn.textContent?.includes('My Files'));
@@ -371,13 +385,13 @@ useEffect(() => {
         // Also check after 2 seconds in case S3 calls are slow
         setTimeout(() => {
           console.log("--- 2000ms AFTER 'MY FILES' CLICK (final check) ---");
-          console.log("📡 Total fetch calls so far:", (window as any).fetchCallCount);
+          console.log("📡 Total fetch calls so far:", (window as unknown as Record<string, unknown>).fetchCallCount);
           
           // Show S3 calls made
-          const s3Calls = (window as any).s3Calls || [];
+          const s3Calls = ((window as unknown as Record<string, unknown>).s3Calls || []) as Array<{type: string; prefix?: string; delimiter?: string}>;
           if (s3Calls.length > 0) {
             console.log("🌐 === S3 CALLS MADE ===");
-            s3Calls.forEach((call: any, i: number) => {
+            s3Calls.forEach((call: {type: string; prefix?: string; delimiter?: string}, i: number) => {
               console.log(`  Call ${i + 1}:`, {
                 type: call.type,
                 prefix: call.prefix || '(root)',
@@ -609,11 +623,11 @@ useEffect(() => {
         
         // Separate folders and files
         const items = result.items || [];
-        const folders: any[] = [];
-        const files: any[] = [];
+        const folders: Array<{path: string; isFolder: boolean; size?: number | null; lastModified?: number | null; eTag?: string}> = [];
+        const files: Array<{path: string; isFolder: boolean; size?: number | null; lastModified?: number | null; eTag?: string}> = [];
         
         console.log('🔍 Analyzing items for folders...');
-        items.forEach(item => {
+        items.forEach((item: {path: string; eTag?: string}) => {
           console.log('  Item:', item);
           console.log('    - path:', item.path);
           console.log('    - eTag:', item.eTag);
@@ -632,13 +646,13 @@ useEffect(() => {
         // Get excluded subpaths (folders)
         const excludedSubpaths = result.excludedSubpaths || [];
         console.log('🔍 Processing excludedSubpaths (these should be folders)...');
-        excludedSubpaths.forEach(subpath => {
+        excludedSubpaths.forEach((subpath: string) => {
           console.log('  Excluded subpath (folder):', subpath);
           folders.push({
             path: subpath,
             isFolder: true,
-            size: null,
-            lastModified: null
+            size: undefined,
+            lastModified: undefined
           });
         });
         
@@ -832,7 +846,7 @@ useEffect(() => {
                           </tr>
                         </thead>
                         <tbody>
-                          {privateFiles.map((item, index) => {
+                          {privateFiles.map((item: {path: string; isFolder?: boolean; size?: number | null; lastModified?: number | null; eTag?: string}, index: number) => {
                             const fileName = item.path.split('/').filter(Boolean).pop() || item.path;
                             const isFolder = item.isFolder || item.path.endsWith('/');
                             
@@ -854,7 +868,7 @@ useEffect(() => {
                                   if (isFolder) {
                                     // Extract the relative path from the full path
                                     const basePath = `${identityId}/`;
-                                    const relativePath = item.path.replace(basePath, '');
+                                    const relativePath = (item.path as string).replace(basePath, '');
                                     setCurrentPrivatePath(relativePath.endsWith('/') ? relativePath : relativePath + '/');
                                   }
                                 }}
@@ -867,7 +881,7 @@ useEffect(() => {
                                   ) : (
                                     <a 
                                       href="#" 
-                                      onClick={async (e) => {
+                                      onClick={async (e: React.MouseEvent<HTMLAnchorElement>) => {
                                         e.preventDefault();
                                         e.stopPropagation();
                                         try {
@@ -887,7 +901,7 @@ useEffect(() => {
                                   {isFolder ? 'Folder' : 'File'}
                                 </td>
                                 <td style={{ padding: '12px', color: '#666' }}>
-                                  {isFolder ? '-' : item.size ? `${(item.size / 1024).toFixed(2)} KB` : '-'}
+                                  {isFolder ? '-' : item.size ? `${((item.size as number) / 1024).toFixed(2)} KB` : '-'}
                                 </td>
                                 <td style={{ padding: '12px', color: '#666' }}>
                                   {item.lastModified ? new Date(item.lastModified).toLocaleString() : '-'}
