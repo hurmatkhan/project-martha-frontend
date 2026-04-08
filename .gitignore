@@ -19,6 +19,7 @@ out/
 # AWS Amplify Gen 2
 .amplify/
 !amplify_outputs.json
+amplify/amplify_outputs.json
 amplify/.amplify/
 node_modules/
 
