@@ -1,0 +1,39 @@
+{
+  "auth": {
+    "user_pool_id": "ca-central-1_yMLeqKFzI",
+    "aws_region": "ca-central-1",
+    "user_pool_client_id": "6j7alm7m5efjclln4pjcb2o0b0",
+    "identity_pool_id": "ca-central-1:51f3e4fc-e81f-4859-954b-0c5cae1962e6",
+    "mfa_methods": [],
+    "standard_required_attributes": [
+      "email"
+    ],
+    "username_attributes": [
+      "email"
+    ],
+    "user_verification_types": [
+      "email"
+    ],
+    "groups": [
+      {
+        "admin": {
+          "precedence": 0
+        }
+      }
+    ],
+    "mfa_configuration": "NONE",
+    "password_policy": {
+      "min_length": 8,
+      "require_lowercase": true,
+      "require_numbers": true,
+      "require_symbols": true,
+      "require_uppercase": true
+    },
+    "unauthenticated_identities_enabled": true
+  },
+  "version": "1.4",
+  "storage": {
+    "aws_region": "ca-central-1",
+    "bucket_name": "hoodo-documents"
+  }
+}

@@ -21,27 +21,35 @@ install_dependencies:
   stage: install
   script:
     - npm ci --prefer-offline
-  artifacts:
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
     paths:
       - node_modules/
-    expire_in: 1 hour
+      - .npm/
+    policy: pull-push
 
 # Lint code
 lint:
   stage: lint
-  dependencies:
-    - install_dependencies
   script:
     - npm run lint
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+    policy: pull
   allow_failure: false
 
 # Build application
 build:
   stage: build
-  dependencies:
-    - install_dependencies
   script:
     - npm run build
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+    policy: pull
   artifacts:
     paths:
       - dist/
@@ -68,19 +76,18 @@ test_aws_connection:
   when: manual
   allow_failure: true
 
-# Deploy to AWS Amplify (optional)
-# deploy_amplify:
-#   stage: deploy
-#   dependencies:
-#     - build
-#   script:
-#     - npm install -g @aws-amplify/cli
-#     - npx ampx pipeline-deploy --branch $CI_COMMIT_REF_NAME --app-id $AMPLIFY_APP_ID
-#   only:
-#     - main
-#     - develop
-#   when: manual
-#   environment:
-#     name: production
-#     url: https://your-app-url.amplifyapp.com
-
+# # Deploy to AWS Amplify (optional)
+# # deploy_amplify:
+# #   stage: deploy
+# #   dependencies:
+# #     - build
+# #   script:
+# #     - npm install -g @aws-amplify/cli
+# #     - npx ampx pipeline-deploy --branch $CI_COMMIT_REF_NAME --app-id $AMPLIFY_APP_ID
+# #   only:
+# #     - main
+# #     - develop
+# #   when: manual
+# #   environment:
+# #     name: production
+# #     url: https://your-app-url.amplifyapp.com

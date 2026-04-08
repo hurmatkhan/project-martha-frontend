@@ -35,6 +35,9 @@ This template equips you with a foundational React application integrated with A
 
 ## Getting Started
 
+### AWS setup
+
+
 ### Installation
 
 1. Clone this repository
@@ -43,9 +46,9 @@ This template equips you with a foundational React application integrated with A
    cd sample-amplify-storage-browser
    ```
 
-2. Install dependencies
+2. Install dependencies and setup AWS CLI
    ```bash
-   npm install
+   npm run setup
    ```
 
 3. Initialize and deploy the Amplify backend
